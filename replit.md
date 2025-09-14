@@ -28,7 +28,9 @@ Preferred communication style: Simple, everyday language.
 
 ### User Interface Design
 - **Multi-page application**: Separate HTML pages for different application views and user roles
-- **CSS-based styling**: Custom stylesheet provides consistent theming and responsive layouts
+- **Modern CSS styling**: Glass morphism design with backdrop filters, gradient animations, and smooth transitions
+- **Advanced animations**: Fade-in effects, hover animations, gradient shifts, and floating elements
+- **Responsive design**: Mobile-first approach with adaptive layouts for all screen sizes
 - **Dashboard-based management**: Dedicated interfaces for shop owners and users with different feature sets
 
 ### Product Management
