@@ -39,6 +39,23 @@
 
                 <div class="dashboard-card full-width">
                     <h3>Available Products</h3>
+                    
+                    <!-- Search and Filter Section -->
+                    <div class="search-filter-section">
+                        <div class="search-bar-container">
+                            <input type="text" id="productSearchBar" placeholder="🔍 Search products..." class="search-bar">
+                            <button id="clearSearchBtn" class="clear-search-btn">✕</button>
+                        </div>
+                        
+                        <div class="category-filter-container">
+                            <h4>Filter by Categories:</h4>
+                            <div id="categoryButtons" class="category-buttons">
+                                <!-- Category buttons will be loaded dynamically -->
+                            </div>
+                            <button id="clearFiltersBtn" class="clear-filters-btn">Clear All Filters</button>
+                        </div>
+                    </div>
+                    
                     <div id="productsList" class="products-grid">
                         <!-- Products will be loaded here dynamically -->
                     </div>

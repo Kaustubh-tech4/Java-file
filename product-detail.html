@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - ShopManager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>ShopManager</h1>
+            </div>
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="user-dashboard.html">← Back to Dashboard</a></li>
+                    <li><a href="#" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container">
+            <div class="product-detail-container">
+                <div class="product-detail-grid">
+                    <!-- Product Information Card -->
+                    <div class="dashboard-card product-info-card">
+                        <h3>Product Details</h3>
+                        <div class="product-detail-content">
+                            <div class="product-image-container">
+                                <img id="productImage" src="" alt="Product Image" class="product-detail-image">
+                            </div>
+                            <div class="product-info">
+                                <h2 id="productName" class="product-title"></h2>
+                                <p class="product-price" id="productPrice"></p>
+                                <div class="product-meta">
+                                    <p><strong>Stock Available:</strong> <span id="productStock"></span></p>
+                                    <p><strong>Category:</strong> <span id="productCategory" class="category-tag"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shop Information Card -->
+                    <div class="dashboard-card shop-info-card">
+                        <h3>Shop Information</h3>
+                        <div class="shop-detail-content">
+                            <div class="shop-logo-container">
+                                <img id="shopLogo" src="" alt="Shop Logo" class="shop-logo">
+                                <div class="shop-rating">
+                                    <span class="rating-stars" id="shopRating">
+                                        ★★★★★
+                                    </span>
+                                    <span class="rating-text">(4.5/5)</span>
+                                </div>
+                            </div>
+                            <div class="shop-info">
+                                <h2 id="shopName" class="shop-title"></h2>
+                                <div class="shop-contact">
+                                    <p><strong>📞 Phone:</strong> <span id="shopPhone"></span></p>
+                                    <p><strong>📍 Address:</strong> <span id="shopAddress"></span></p>
+                                    <p><strong>👤 Owner:</strong> <span id="shopOwner"></span></p>
+                                </div>
+                                <div class="shop-actions">
+                                    <button id="getLocationBtn" class="btn btn-location">
+                                        🗺️ Get Location
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Shop Details -->
+                    <div class="dashboard-card full-width shop-additional-info">
+                        <h3>About This Shop</h3>
+                        <div class="shop-description">
+                            <p id="shopDescription">This shop offers quality products with excellent customer service. Visit us for the best shopping experience!</p>
+                        </div>
+                        <div class="shop-stats">
+                            <div class="stat-item">
+                                <h4 id="totalProducts">0</h4>
+                                <p>Total Products</p>
+                            </div>
+                            <div class="stat-item">
+                                <h4>4.5★</h4>
+                                <p>Average Rating</p>
+                            </div>
+                            <div class="stat-item">
+                                <h4>100+</h4>
+                                <p>Happy Customers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

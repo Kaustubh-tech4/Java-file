@@ -169,6 +169,9 @@ function checkAuth() {
 
 // User Dashboard
 if (window.location.pathname.includes('user-dashboard.html')) {
+    let selectedCategories = [];
+    let searchQuery = '';
+    
     document.addEventListener('DOMContentLoaded', function() {
         const currentUser = checkAuth();
         if (!currentUser || currentUser.accountType !== 'user') {
@@ -181,31 +184,149 @@ if (window.location.pathname.includes('user-dashboard.html')) {
         document.getElementById('profileName').textContent = currentUser.name;
         document.getElementById('profileEmail').textContent = currentUser.email;
         
-        // Load and display products
+        // Load categories and products
+        loadCategoryButtons();
         loadUserProducts();
         
+        // Set up search functionality
+        setupSearchFunctionality();
+        
         // Set up auto-refresh for products
-        setInterval(loadUserProducts, 2000);
+        setInterval(() => {
+            loadCategoryButtons();
+            loadUserProducts();
+        }, 2000);
     });
     
-    function loadUserProducts() {
+    function setupSearchFunctionality() {
+        const searchBar = document.getElementById('productSearchBar');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        
+        // Search input handler
+        searchBar.addEventListener('input', function() {
+            searchQuery = this.value.toLowerCase().trim();
+            loadUserProducts();
+        });
+        
+        // Clear search button
+        clearSearchBtn.addEventListener('click', function() {
+            searchBar.value = '';
+            searchQuery = '';
+            loadUserProducts();
+        });
+        
+        // Clear all filters button
+        clearFiltersBtn.addEventListener('click', function() {
+            searchBar.value = '';
+            searchQuery = '';
+            selectedCategories = [];
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            loadUserProducts();
+        });
+    }
+    
+    function loadCategoryButtons() {
         const products = getProducts();
+        const categories = [...new Set(products.map(p => p.category))];
+        const categoryButtons = document.getElementById('categoryButtons');
+        
+        // Clear existing buttons
+        categoryButtons.innerHTML = '';
+        
+        categories.forEach(category => {
+            const button = document.createElement('button');
+            button.className = 'category-btn';
+            button.textContent = category;
+            button.dataset.category = category;
+            
+            // Check if this category is already selected
+            if (selectedCategories.includes(category)) {
+                button.classList.add('active');
+            }
+            
+            button.addEventListener('click', function() {
+                toggleCategory(category, this);
+            });
+            
+            categoryButtons.appendChild(button);
+        });
+    }
+    
+    function toggleCategory(category, buttonElement) {
+        const index = selectedCategories.indexOf(category);
+        
+        if (index === -1) {
+            // Add category to selection
+            selectedCategories.push(category);
+            buttonElement.classList.add('active');
+        } else {
+            // Remove category from selection
+            selectedCategories.splice(index, 1);
+            buttonElement.classList.remove('active');
+        }
+        
+        loadUserProducts();
+    }
+    
+    function loadUserProducts() {
+        const allProducts = getProducts();
         const productsList = document.getElementById('productsList');
         
-        if (products.length === 0) {
+        if (allProducts.length === 0) {
             productsList.innerHTML = '<p class="placeholder">No products available yet.</p>';
             return;
         }
         
-        productsList.innerHTML = products.map(product => `
-            <div class="product-card">
-                ${product.image ? `<img src="${product.image}" alt="${product.name}">` : ''}
-                <h4>${product.name}</h4>
+        // Filter products based on search and categories
+        let filteredProducts = allProducts;
+        
+        // Apply search filter
+        if (searchQuery) {
+            filteredProducts = filteredProducts.filter(product => 
+                product.name.toLowerCase().includes(searchQuery) ||
+                product.category.toLowerCase().includes(searchQuery)
+            );
+        }
+        
+        // Apply category filter
+        if (selectedCategories.length > 0) {
+            filteredProducts = filteredProducts.filter(product => 
+                selectedCategories.includes(product.category)
+            );
+        }
+        
+        // Display results
+        if (filteredProducts.length === 0) {
+            productsList.innerHTML = '<div class="no-results">🔍 No products found matching your search criteria.</div>';
+            return;
+        }
+        
+        // Create product cards safely to prevent XSS
+        productsList.innerHTML = '';
+        filteredProducts.forEach(product => {
+            const productCard = document.createElement('div');
+            productCard.className = 'product-card';
+            productCard.style.cursor = 'pointer';
+            productCard.addEventListener('click', () => viewProductDetail(product.id));
+            
+            const productHTML = `
+                ${product.image ? `<img src="${product.image}" alt="Product Image">` : ''}
+                <h4></h4>
                 <p class="price">$${parseFloat(product.price).toFixed(2)}</p>
                 <p class="stock">Stock: ${product.stock}</p>
-                <span class="category">${product.category}</span>
-            </div>
-        `).join('');
+                <span class="category"></span>
+            `;
+            
+            productCard.innerHTML = productHTML;
+            // Set text content safely to prevent XSS
+            productCard.querySelector('h4').textContent = product.name;
+            productCard.querySelector('.category').textContent = product.category;
+            
+            productsList.appendChild(productCard);
+        });
     }
 }
 
@@ -240,8 +361,14 @@ if (window.location.pathname.includes('shop-dashboard.html')) {
         if (shopProfile.shopName) {
             document.getElementById('shopName').value = shopProfile.shopName;
         }
+        if (shopProfile.shopPhone) {
+            document.getElementById('shopPhone').value = shopProfile.shopPhone;
+        }
         if (shopProfile.shopAddress) {
             document.getElementById('shopAddress').value = shopProfile.shopAddress;
+        }
+        if (shopProfile.shopRating) {
+            document.getElementById('shopRating').value = shopProfile.shopRating;
         }
     }
     
@@ -255,7 +382,9 @@ if (window.location.pathname.includes('shop-dashboard.html')) {
             
             const shopProfile = {
                 shopName: formData.get('shopName'),
+                shopPhone: formData.get('shopPhone'),
                 shopAddress: formData.get('shopAddress'),
+                shopRating: formData.get('shopRating'),
                 logo: logoFile ? await handleImageUpload(logoFile) : null
             };
             
@@ -386,6 +515,129 @@ function removeProduct(productId) {
         deleteProduct(productId);
         alert('Product deleted successfully!');
         loadShopProducts();
+    }
+}
+
+// Product detail functionality
+function viewProductDetail(productId) {
+    window.location.href = `product-detail.html?id=${productId}`;
+}
+
+// Product Detail Page
+if (window.location.pathname.includes('product-detail.html')) {
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentUser = checkAuth();
+        if (!currentUser || currentUser.accountType !== 'user') {
+            window.location.href = 'login.html';
+            return;
+        }
+        
+        // Get product ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        
+        if (!productId) {
+            alert('Product not found!');
+            window.location.href = 'user-dashboard.html';
+            return;
+        }
+        
+        loadProductDetail(productId);
+    });
+    
+    function loadProductDetail(productId) {
+        const products = getProducts();
+        const product = products.find(p => p.id === productId);
+        
+        if (!product) {
+            alert('Product not found!');
+            window.location.href = 'user-dashboard.html';
+            return;
+        }
+        
+        // Load product information
+        document.getElementById('productName').textContent = product.name;
+        document.getElementById('productPrice').textContent = `$${parseFloat(product.price).toFixed(2)}`;
+        document.getElementById('productStock').textContent = product.stock;
+        document.getElementById('productCategory').textContent = product.category;
+        
+        // Load product image
+        const productImage = document.getElementById('productImage');
+        if (product.image) {
+            productImage.src = product.image;
+            productImage.style.display = 'block';
+        } else {
+            productImage.style.display = 'none';
+        }
+        
+        // Load shop owner information
+        const users = getUsers();
+        const shopOwner = users.find(u => u.id === product.ownerId);
+        
+        if (shopOwner) {
+            document.getElementById('shopOwner').textContent = shopOwner.name;
+            
+            // Load shop profile
+            const shopProfile = JSON.parse(localStorage.getItem(`shop_profile_${shopOwner.id}`) || '{}');
+            
+            document.getElementById('shopName').textContent = shopProfile.shopName || shopOwner.name + "'s Shop";
+            document.getElementById('shopAddress').textContent = shopProfile.shopAddress || 'Address not provided';
+            document.getElementById('shopPhone').textContent = shopProfile.shopPhone || 'Phone not provided';
+            
+            // Load shop rating
+            const rating = shopProfile.shopRating || '4.5';
+            const stars = '★'.repeat(Math.floor(rating)) + (rating % 1 >= 0.5 ? '★' : '');
+            const ratingElement = document.querySelector('.rating-stars');
+            if (ratingElement) {
+                ratingElement.textContent = stars;
+            }
+            const ratingTextElement = document.querySelector('.rating-text');
+            if (ratingTextElement) {
+                ratingTextElement.textContent = `(${rating}/5)`;
+            }
+            
+            // Load shop logo
+            const shopLogo = document.getElementById('shopLogo');
+            if (shopProfile.logo) {
+                shopLogo.src = shopProfile.logo;
+                shopLogo.style.display = 'block';
+            } else {
+                shopLogo.style.display = 'none';
+            }
+            
+            // Count total products by this shop owner
+            const ownerProducts = products.filter(p => p.ownerId === product.ownerId);
+            document.getElementById('totalProducts').textContent = ownerProducts.length;
+            
+            // Set up Get Location button
+            setupLocationButton(shopProfile.shopAddress || 'Address not provided');
+        }
+    }
+    
+    function setupLocationButton(address) {
+        const getLocationBtn = document.getElementById('getLocationBtn');
+        
+        if (getLocationBtn) {
+            getLocationBtn.addEventListener('click', function() {
+                openGoogleMaps(address);
+            });
+        }
+    }
+    
+    function openGoogleMaps(address) {
+        if (!address || address === 'Address not provided') {
+            alert('Shop address is not available for navigation.');
+            return;
+        }
+        
+        // Encode the address for URL
+        const encodedAddress = encodeURIComponent(address);
+        
+        // Create Google Maps URL
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+        
+        // Open in new tab
+        window.open(mapsUrl, '_blank');
     }
 }
 
