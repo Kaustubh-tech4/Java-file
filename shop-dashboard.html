@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Owner Dashboard - ShopManager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>ShopManager</h1>
+            </div>
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="#" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>Shop Owner Dashboard</h2>
+                <p>Welcome, <span id="shopOwnerName"></span>!</p>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Shop Profile</h3>
+                    <form id="shopProfileForm">
+                        <div class="form-group">
+                            <label for="shopName">Shop Name</label>
+                            <input type="text" id="shopName" name="shopName">
+                        </div>
+                        <div class="form-group">
+                            <label for="shopAddress">Address</label>
+                            <textarea id="shopAddress" name="shopAddress"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="shopLogo">Logo Upload</label>
+                            <input type="file" id="shopLogo" name="shopLogo" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </form>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Add New Product</h3>
+                    <form id="productForm">
+                        <div class="form-group">
+                            <label for="productName">Product Name</label>
+                            <input type="text" id="productName" name="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Price</label>
+                            <input type="number" id="productPrice" name="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productStock">Stock</label>
+                            <input type="number" id="productStock" name="productStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory">Category</label>
+                            <input type="text" id="productCategory" name="productCategory" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productImage">Product Image</label>
+                            <input type="file" id="productImage" name="productImage" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Product</button>
+                    </form>
+                </div>
+
+                <div class="dashboard-card full-width">
+                    <h3>Product Management</h3>
+                    <div id="manageProductsList" class="products-table">
+                        <!-- Products will be loaded here dynamically -->
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Customer List</h3>
+                    <p class="placeholder">Customer management coming soon...</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Sales Reports</h3>
+                    <p class="placeholder">Sales analytics coming soon...</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Notifications</h3>
+                    <p class="placeholder">Notification system coming soon...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Edit Product</h3>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label for="editProductName">Product Name</label>
+                    <input type="text" id="editProductName" name="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductPrice">Price</label>
+                    <input type="number" id="editProductPrice" name="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductStock">Stock</label>
+                    <input type="number" id="editProductStock" name="productStock" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">Category</label>
+                    <input type="text" id="editProductCategory" name="productCategory" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
